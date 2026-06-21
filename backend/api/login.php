@@ -35,6 +35,12 @@ if (!empty($data->email) && !empty($data->password)) {
         $role = $row['role'];
 
         if (password_verify($data->password, $password_hash)) {
+            if ($role !== 'Team Member') {
+                http_response_code(403);
+                echo json_encode(array("message" => "Login denied. Only regular users may sign in."));
+                exit();
+            }
+
             $payload = array(
                 "iss" => "localhost",
                 "aud" => "localhost",

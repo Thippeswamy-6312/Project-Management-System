@@ -7,7 +7,6 @@ const Register = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('Team Member');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -21,8 +20,7 @@ const Register = () => {
       await axios.post('http://localhost:8000/api/register.php', {
         name,
         email,
-        password,
-        role
+        password
       });
       navigate('/login');
     } catch (err) {
@@ -73,18 +71,6 @@ const Register = () => {
               required 
               placeholder="Create a password"
             />
-          </div>
-          <div className="form-group">
-            <label className="form-label">Role</label>
-            <select 
-              className="form-input" 
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              <option value="Team Member">Team Member</option>
-              <option value="Project Manager">Project Manager</option>
-              <option value="Admin">Admin</option>
-            </select>
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center', padding: '12px' }} disabled={loading}>
             {loading ? 'Creating Account...' : <><UserPlus size={18} /> Register</>}

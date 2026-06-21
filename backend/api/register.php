@@ -39,7 +39,7 @@ if (!empty($data->name) && !empty($data->email) && !empty($data->password)) {
         $name = htmlspecialchars(strip_tags($data->name));
         $email = htmlspecialchars(strip_tags($data->email));
         $password = password_hash($data->password, PASSWORD_BCRYPT);
-        $role = !empty($data->role) ? htmlspecialchars(strip_tags($data->role)) : 'Team Member';
+        $role = 'Team Member';
         $phone = !empty($data->phone) ? htmlspecialchars(strip_tags($data->phone)) : null;
 
         $stmt->bindParam(":name", $name);

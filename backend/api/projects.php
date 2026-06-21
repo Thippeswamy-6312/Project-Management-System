@@ -44,7 +44,6 @@ switch ($method) {
         break;
 
     case 'POST':
-        AuthMiddleware::requireRole($user, ['Admin', 'Project Manager']);
         $data = json_decode(file_get_contents("php://input"));
         if (!empty($data->name)) {
             $query = "INSERT INTO projects (name, description, start_date, end_date, status, priority, manager_id) VALUES (:name, :description, :start_date, :end_date, :status, :priority, :manager_id)";
@@ -72,7 +71,6 @@ switch ($method) {
         break;
 
     case 'PUT':
-        AuthMiddleware::requireRole($user, ['Admin', 'Project Manager']);
         $data = json_decode(file_get_contents("php://input"));
         
         $id = isset($_GET['id']) ? $_GET['id'] : (isset($data->id) ? $data->id : die());
@@ -96,7 +94,6 @@ switch ($method) {
         break;
 
     case 'DELETE':
-        AuthMiddleware::requireRole($user, ['Admin']);
         $id = isset($_GET['id']) ? $_GET['id'] : die();
 
         $query = "DELETE FROM projects WHERE id = :id";

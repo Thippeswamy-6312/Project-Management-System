@@ -25,11 +25,12 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 switch ($method) {
     case 'GET':
-        $query = "SELECT t.*, p.name as project_name, u.name as assigned_user_name FROM tasks t 
+        $query = "SELECT t.*, p.name as project_name FROM tasks t 
                   LEFT JOIN projects p ON t.project_id = p.id 
-                  LEFT JOIN users u ON t.assigned_to = u.id 
+                  WHERE t.assigned_to = :user_id 
                   ORDER BY t.created_at DESC";
         $stmt = $db->prepare($query);
+        $stmt->bindParam(':user_id', $user['id']);
         $stmt->execute();
         $num = $stmt->rowCount();
 
@@ -47,14 +48,13 @@ switch ($method) {
         break;
 
     case 'POST':
-        AuthMiddleware::requireRole($user, ['Admin', 'Project Manager']);
         $data = json_decode(file_get_contents("php://input"));
         if (!empty($data->title) && !empty($data->project_id)) {
             $query = "INSERT INTO tasks (project_id, assigned_to, title, description, priority, status, due_date) VALUES (:project_id, :assigned_to, :title, :description, :priority, :status, :due_date)";
             $stmt = $db->prepare($query);
 
             $stmt->bindParam(':project_id', $data->project_id);
-            $stmt->bindParam(':assigned_to', $data->assigned_to);
+            $stmt->bindParam(':assigned_to', $user['id']);
             $stmt->bindParam(':title', $data->title);
             $stmt->bindParam(':description', $data->description);
             $stmt->bindParam(':priority', $data->priority);
@@ -78,26 +78,25 @@ switch ($method) {
         $data = json_decode(file_get_contents("php://input"));
         $id = isset($_GET['id']) ? $_GET['id'] : (isset($data->id) ? $data->id : die());
 
-        // Any role can update status, but only Admin/PM can update other fields
-        $query = "UPDATE tasks SET status = :status";
-        if (in_array($user['role'], ['Admin', 'Project Manager'])) {
-             $query .= ", title = :title, description = :description, priority = :priority, assigned_to = :assigned_to";
-        }
-        $query .= " WHERE id = :id";
+        $query = "UPDATE tasks SET title = :title, description = :description, priority = :priority, status = :status, due_date = :due_date WHERE id = :id AND assigned_to = :user_id";
         
         $stmt = $db->prepare($query);
+        $stmt->bindParam(':title', $data->title);
+        $stmt->bindParam(':description', $data->description);
+        $stmt->bindParam(':priority', $data->priority);
         $stmt->bindParam(':status', $data->status);
-        if (in_array($user['role'], ['Admin', 'Project Manager'])) {
-            $stmt->bindParam(':title', $data->title);
-            $stmt->bindParam(':description', $data->description);
-            $stmt->bindParam(':priority', $data->priority);
-            $stmt->bindParam(':assigned_to', $data->assigned_to);
-        }
+        $stmt->bindParam(':due_date', $data->due_date);
         $stmt->bindParam(':id', $id);
+        $stmt->bindParam(':user_id', $user['id']);
 
         if ($stmt->execute()) {
-            http_response_code(200);
-            echo json_encode(array("message" => "Task updated."));
+            if ($stmt->rowCount() > 0) {
+                http_response_code(200);
+                echo json_encode(array("message" => "Task updated."));
+            } else {
+                http_response_code(404);
+                echo json_encode(array("message" => "Task not found or not owned by user."));
+            }
         } else {
             http_response_code(503);
             echo json_encode(array("message" => "Unable to update task."));
@@ -105,16 +104,21 @@ switch ($method) {
         break;
 
     case 'DELETE':
-        AuthMiddleware::requireRole($user, ['Admin', 'Project Manager']);
         $id = isset($_GET['id']) ? $_GET['id'] : die();
 
-        $query = "DELETE FROM tasks WHERE id = :id";
+        $query = "DELETE FROM tasks WHERE id = :id AND assigned_to = :user_id";
         $stmt = $db->prepare($query);
         $stmt->bindParam(':id', $id);
+        $stmt->bindParam(':user_id', $user['id']);
 
         if ($stmt->execute()) {
-            http_response_code(200);
-            echo json_encode(array("message" => "Task deleted."));
+            if ($stmt->rowCount() > 0) {
+                http_response_code(200);
+                echo json_encode(array("message" => "Task deleted."));
+            } else {
+                http_response_code(404);
+                echo json_encode(array("message" => "Task not found or not owned by user."));
+            }
         } else {
             http_response_code(503);
             echo json_encode(array("message" => "Unable to delete task."));

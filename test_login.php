@@ -1,7 +1,7 @@
 <?php
 $data = array(
     'email' => 'admin@example.com',
-    'password' => 'admin123'
+    'password' => 'password'
 );
 
 $options = array(

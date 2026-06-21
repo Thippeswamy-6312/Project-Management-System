@@ -1,6 +1,6 @@
 import { useState, useContext, useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, FolderKanban, CheckSquare, Users, Settings, LogOut, Sun, Moon, Bell } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, CheckSquare, Users, LogOut, Sun, Moon, Bell } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 
 const Layout = () => {
@@ -26,8 +26,6 @@ const Layout = () => {
     { path: '/', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
     { path: '/projects', label: 'Projects', icon: <FolderKanban size={20} /> },
     { path: '/tasks', label: 'Tasks', icon: <CheckSquare size={20} /> },
-    { path: '/team', label: 'Team', icon: <Users size={20} /> },
-    { path: '/settings', label: 'Settings', icon: <Settings size={20} /> },
   ];
 
   return (
@@ -52,7 +50,7 @@ const Layout = () => {
         </div>
         <div style={{ padding: 20, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
           <div style={{ fontSize: '0.875rem', marginBottom: 10, color: 'var(--text-muted)' }}>
-            {user?.name} <br/> ({user?.role})
+            {user?.name}
           </div>
           <button className="btn btn-danger" style={{ width: '100%' }} onClick={handleLogout}>
             <LogOut size={16} /> Logout
